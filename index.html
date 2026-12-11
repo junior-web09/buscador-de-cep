@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buscador de CEP</title>
+
+    <style>
+      *{
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body{
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #141e30, #243b55);
+        min-height: 100vh;
+        display:flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .container{
+        background: white;
+        width: 100%;
+        max-width: 450px;
+        padding: 35px;
+        border-radius: 20px;
+        text-align: center;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.3);
+      }
+
+      h2{
+        color: #555;
+        font-size: 28px;
+        margin-bottom: 15px;
+      }
+
+      p{
+        color: #555;
+        margin-bottom: 12px;
+      }
+
+      input{
+        width: 100%;
+        padding: 15px;
+        margin: 20px 0;
+        border: 2px solid #ddd;
+        border-radius: 10px;
+        font-size: 16px;
+        outline: none;
+        transition: 0.3s;
+      }
+
+      input:focus{
+        border-color: #2878d0;
+        box-shadow: 0 0 8px rgba(40,120,208,0.2);
+      }
+
+      button{
+        width: 100%;
+        padding: 15px;
+        background: linear-gradient(135deg, #2878d0, #164b91);
+        color: white;
+        font-size: 16px;
+        font-weight: bold;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        transition: 0.3s;
+      }
+
+      button:hover{
+        transform: scale(1.03);
+        box-shadow: 0 5px 15px rgba(40,120,208,0.3);
+      }
+
+      #resultado{
+        margin-top: 25px;
+        padding: 15px;
+        background: #f1f6fc;
+        border-radius: 12px;
+        text-align: left;
+      }
+
+      #resultado p{
+        color: #243b55;
+        margin: 12px 0;
+        font-size: 15px;
+      }
+
+      @media (max-widht: 480px){
+        .container{
+            padding: 25px;
+        }
+      }
+
+      .info-card{
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #f1f5f9;
+        padding: 12px;
+        margin: 10px 0;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+      }
+
+      .info-card span{
+        font-size: 25px;
+      }
+
+      .info-card strong{
+        color: #1e293b;
+      }
+
+      .info-card p{
+        margin: 4px 0 0;
+        color: #64748b;
+      }
+
+      @keyframes aparecer{
+        from {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+      }
+
+      to{
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      .info-card{
+        animation: aparecer 0.6s ease forwards;
+      }
+
+      .info-card:nth-of-type(1){
+        animation-delay: 0.1s;
+      }
+
+      .info-card:nth-of-type(2){
+        animation-delay: 0.2s;
+      }
+
+      .info-card:nth-of-type(3){
+        animation-delay: 0.3s;
+      }
+
+      .info-card:nth-of-type(4){
+        animation-delay: 0.4s;
+      }
+
+      #botaoHistorico{
+        background: #e8effd;
+        color: #2563eb;
+        border: none;
+        padding: 10px 16px;
+        border-radius: 20px;
+        cursor: pointer;
+        font-size: 14px;
+        margin-top: 20px;
+        transition: 0.3s;
+      }
+
+      #botaoHistorico:hover{
+        background: #dbeafe;
+        transform: scale(1.04);
+      }
+
+      #historico{
+        background: #f1f5f9;
+        padding: 15px;
+        margin-top: 12px;
+        border-radius: 12px;
+      }
+
+      .item-historico{
+        background:white;
+        padding: 10px;
+        margin: 8px 0;
+        border-radius: 8px;
+        cursor: pointer;
+        color: #1e293b;
+      }
+
+      .modal{
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.65);
+        justify-content: center;
+        align-items: center;
+        z-index: 999;
+      }
+
+      .modal-conteudo{
+        background: white;
+        padding: 30px;
+        border-radius: 18px;
+        width: 90%;
+        max-width: 350px;
+        text-align: center;
+        box-shadow: 0 10px 35px rgba(0, 0, 0, 0.3);
+        animation: aparecer 0.3s ease;
+      }
+
+      .tema-escuro .modal-conteudo {
+        background: #1e293b;
+        color: white;
+      }
+
+      .tema-escuro .modal-conteudo h2 {
+        color: #e2e8f0;
+      }
+
+      .tema-escuro .modal-conteudo p {
+        color: #e2e8f0;
+      }
+
+      .tema-escuro .modal-conteudo
+      button:last-of-type {
+        background: #334155;
+        color: white;
+      }
+
+      .modal-conteudo h2{
+        color: #1746a2;
+        margin-bottom: 15px;
+      }
+
+      .modal-conteudo p{
+        color: #555;
+        margin-bottom: 25px;
+        line-height: 1.5;
+      }
+
+      @keyframes aparecer{
+        from{
+          opacity: 0;
+          transform: scale(0.8);
+        }
+        to{
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+
+      .modal-conteudo button{
+        padding: 12px 20px;
+        border: none;
+        border-radius: 10px;
+        cursor: pointer;
+        font-size: 15px;
+        margin: 5px;
+        transition: 0.3s;
+      }
+
+      #modalConfirmacao .modal-conteudo button:frist-of-type{
+        background: #dc2626 !important;
+        background-color: #dc2626 !important;
+        color: white;
+       }
+
+       #modalConfirmacao .modal-conteudo button:first-of-type:hover{
+        background: #b91c1c !important;
+       }
+
+       .modal-conteudo button:last-of-type{
+        background: #e5e7eb;
+        color: #333;
+        border: none;
+       }
+
+       .modal-conteudo button:hover{
+        transform: scale(1.05);
+        opacity: 0.9;
+       }
+
+       #bntConfirmarLimpeza{
+        background-color: #dc2626 !important;
+        color: white !important;
+       }
+
+       #bntConfirmarLimpeza:hover{
+        background-color: #b91c1c !important;
+       }
+
+       .campo-cep{
+        position: relative;
+       }
+
+       .campo-cep input{
+        width: 100%;
+        box-sizing: border-box;
+        padding-right: 45px;
+       }
+
+       .limpar-cep{
+        position: absolute;
+        right: 10px;
+        top: 50%;
+        transform: translateY(-50%);
+        background: transparent !important;
+        color: #555 !important;
+        border: none !important;
+        font-size: 24px;
+        cursor: pointer;
+        padding: 0 8px;
+        width: 30px;
+        height: 30px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+       }
+
+       .limpar-cep:hover,
+       .limpar-cep:active{
+        transform: translateY(-50%) !important;
+       }
+
+       .notificacao {
+        position: fixed;
+        top: 20px;
+        right: 20px;
+        background: #16a34a;
+        color: white;
+        padding: 15px 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        z-index: 9999;
+        display: none;
+        animation: aparecer 0.4s ease;
+       }
+
+       .notificacao.erro {
+        background: #dc2626;
+       }
+
+       @keyframes aparecer {
+        from{
+          opacity: 0;
+          transform: translate(-15px);
+        }
+
+        to{
+          opacity: 1;
+          transform: translate(0);
+        }
+       }
+
+       .carregando {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 20px;
+        color: #2563eb;
+        font-weight: bold;
+       }
+
+       .spinner {
+        width: 24px;
+        height: 24px;
+        border: 4px solid #dbeafe;
+        border-radius: 50%;
+        animation: girar 0.8s linear infinite;
+       }
+
+       @keyframes girar {
+        to {
+          transform: rotate(360deg);
+        }
+       }
+
+       body.tema-escuro {
+        background: #0f172a;
+        color: #f1f5f9;
+       }
+
+       body.tema-escuro .container {
+        background: #1e293b;
+        color: #f1f5f9;
+       }
+
+       body.tema-escuro #resultado {
+        background: #1e293b;
+        color: #f1f5f9;
+       }
+
+       body.tema-escuro input {
+        background: #334155;
+        color: white;
+        border-color: #64748b;
+       }
+
+       body.tema-escuro input::placeholder {
+        color: #cbd5e1;
+       }
+
+       body.tema-escuro .info-card {
+        background: #334155;
+        color: #f1f5f9;
+        border-color: #475569;
+       }
+
+       body.tema-escuro .info-card p {
+        color: #f1f5f9 !important;
+       }
+
+       body.tema-escuro .info-card strong {
+        color: #ffffff;
+       }
+
+       .botoes-rodape {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 20px;
+        flex-wrap: wrap;
+       }
+
+       .botoes-rodape button {
+        width: auto;
+        padding: 10px 16px;
+        border-radius: 10px;
+        font-size: 14px;
+       }
+
+       .tema-escuro #historico {
+        background: #1e293b;
+        color: white;
+       }
+
+       .tema-escuro .item-historico {
+        background: #334155;
+        color: white;
+       }
+
+       .painel-estatisticas {
+        margin-top: 25px;
+        padding: 18px;
+        background: #f1f5f9;
+        border-radius: 15px;
+       }
+
+       .painel-estatisticas h3 {
+        color: #1e293b;
+        margin-bottom: 15px;
+       }
+
+       .estatisticas {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 12px;
+       }
+
+       .card-estatistica {
+        background: white;
+        padding: 18px;
+        border-radius: 12px;
+        border-left: 5px solid #2196f3;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+        text-align: left;
+       }
+
+       .card-estatistica h4 {
+        color: #475569;
+        font-size: 14px;
+        margin-bottom: 8px;
+       }
+
+       .card-estatistica p {
+        color: #1d4ed8;
+        font-size: 25px;
+        font-weight: bold;
+       }
+
+       .tema-escuro .painel-estatisticas {
+        background: #1e293b;
+        color: white;
+       }
+
+       .tema-escuro .painel-estatisticas h3 {
+        color: white;
+       }
+
+       .tema-escuro .card-estatistica {
+        background: #334155;
+        color: white;
+       }
+
+       .tema-escuro .card-estatistica p {
+        color: #7dd3fc;
+       }
+
+       .tema-escuro .card-estatistica h4 {
+        color: #ffffff;
+       }
+
+       #mapa {
+        width: 100%;
+        height: 300px;
+        max-width: 100%;
+        overflow: hidden;
+        border-radius: 12px;
+        position: relative;
+        margin: 15px 0;
+        z-index: 1;
+       }
+ 
+       .leaflet-container img {
+        max-width: none !important;
+        max-height: none !important;
+       }
+    </style>
+
+    <link
+       rel="stylesheet"
+
+       href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
+
+    <script
+       src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+
+    <div class="container">
+
+        <h2>Buscador de CEP</h2>
+
+        <p> Digite seu CEP abaixo:</p>
+
+       <div class="campo-cep">
+        <input
+           type="text"
+           id="CEP"
+           placeholder="Ex: 40300-000"
+           oninput="formatarCEP(this)">
+
+           <button type="button" class="limpar-cep"
+             onclick="limparCampo()" aria-label="Limpar CEP">x</button>
+       </div>
+
+        <br>
+
+        <button onclick="buscarCEP()">Buscar CEP</button>
+
+        <div id="resultado"></div>
+
+        <div class="botoes-rodape">
+        <button onclick="abrirHistorico()">🕑Histórico de pesquisas</button>
+
+        <button id="botaoTema"
+        onclick="alternarTema()">🌙 Tema escuro</button>
+
+        </div>
+
+        <div id="historico" style="display: none;">
+            <h3>Histórico de pesquisas</h3>
+
+            <button onclick="limparHistorico()">🗑️Limpar histórico</button>
+
+            <div id="listaHistorico"></div>
+
+       </div>
+            <div class="painel-estatisticas">
+
+              <h3>📊 Painel de Estatísticas</h3>
+
+              <div class="estatisticas">
+                <div class="card-estatistica">
+                  <h4> Total de consultas</h4>
+                  <p id="totalConsultasPainel">0</p>
+                </div>
+
+                <div class="card-estatistica">
+                  <h4> CEPs no histórico</h4>
+                  <p id="cepsHistorico">0</p>
+                </div>
+
+                <div class="card-estatistica">
+                  <h4> Última consulta</h4>
+                  <p id="ultimaConsulta">Nenhuma</p>
+                </div>
+              </div>
+            </div>
+ 
+    </div>
+
+    <div id="modalConfirmacao" class="modal">
+
+      <div class="modal-conteudo">
+
+        <h2>🗑️Limpar histórico?</h2>
+
+        <p> Tem certeza de que deseja apagar todas as suas pesquisas?</p>
+
+        <button type="button" id="bntConfirmarLimpeza"
+                onclick="confirmarLimpeza()"
+                style="background: #dc2626 !important; color: white !important;">Sim, apagar</button>
+
+        <button type="button"onclick="document.getElementById('modalConfirmacao').style.display='none';">Cancelar</button>
+      </div>
+    </div>
+
+    <script>
+      function formatarCEP(campo){
+        let numeros = campo.value.replace(/\D/g,"").slice(0, 8);
+
+        campo.value = numeros.replace(/^(\d{5})(\d)/, "$1-$2");
+      }
+
+      let mapaCEP = null;
+      
+        async function buscarCEP(){
+            
+            let cep = document.getElementById("CEP").value;
+            let resultado = document.getElementById("resultado");
+
+            cep = cep.replace(/\D/g, "");
+
+            if(cep.length !==8){
+                resultado.innerHTML="Digite um CEP válido";
+                mostrarNotificacao("⚠️ digite um CEP válido!", "aviso");
+                return;
+            }
+
+            resultado.innerHTML= `
+                  <div class="carregando">
+                    <span class="spinner"></span>
+                    Buscando CEP...
+                    </div>
+                  `;
+
+                  await new Promise(resolve => setTimeout(resolve, 500));
+
+            try{
+                let resposta = await fetch(
+                    `https://viacep.com.br/ws/${cep}/json/`
+                );
+
+                let dados = await resposta.json();
+
+                if(dados.erro){
+                    resultado.innerHTML="CEP não encontrado!";
+                    mostrarNotificacao("❌ CEP não encontrado!", "erro");
+                    return;
+                }
+
+                resultado.innerHTML =`
+                <h3>Resultado da busca</h3>
+                
+                <div class="info-card">
+                    <span>📍</span>
+                    <div>
+                        <strong>Rua</strong>
+                        <p>${dados.logradouro || "Não informado"}</p>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <span>🏘️</span>
+                    <div>
+                        <strong>Bairro</strong>
+                        <p>${dados.bairro || "Não informado"}</p>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <span>🏙️</span>
+                    <div>
+                        <strong>Cidade</strong>
+                        <p>${dados.localidade || "Não informado"}</p>
+                    </div>
+                </div>
+                
+                <div class="info-card">
+                    <span>🌎</span>
+                    <div>
+                        <strong>Etado</strong>
+                        <p>${dados.uf || "Não informado"}</p>
+                    </div>
+                </div>
+
+                    <h3> 📍Localização no mapa </h3>
+                    <div id="mapa" style="height: 300px; width:
+                    100%; border-radius: 12px;"></div>
+                `;
+
+                await mostrarMapa(dados);
+
+              try{
+                salvarHistorico(cep);
+              } catch(erroHistorico) {
+                console.error("Erro ao salvar historico:", erroHistorico);
+              }
+
+              let totalConsultas =
+              Number(localStorage.getItem("totalConsultas")) || 0;
+
+              totalConsultas++;
+
+              localStorage.setItem("totalConsultas", totalConsultas);
+
+              document.getElementById("totalConsultasPainel").
+              textContent = totalConsultas;
+
+              document.getElementById("ultimaConsulta").
+              textContent = cep;
+
+              mostrarNotificacao("✅ CEP encontrado com sucesso!");
+
+            }catch (erro){
+                resultado.innerHTML = "Erro ao buscar CEP!";
+                console.log(erro);
+            }
+        }
+
+        function abrirHistorico(){
+
+            let historico = document.getElementById("historico");
+
+            if (!historico) {
+              alert("Não encontrei o elemento historico!");
+              return;
+            }
+
+            if(getComputedStyle(historico).display === "none"){
+                historico.style.display = "block";
+               try{
+                 mostrarHistorico();
+               } catch(erro) {
+                   alert("Erro encontrado: " + erro.message);
+               }
+            } else{
+                historico.style.display = "none";
+            }
+        }
+
+        function salvarHistorico(cep){
+          let lista = JSON.parse(localStorage.getItem("ceps")) ||[];
+
+          lista = lista.map(item => 
+                typeof item === "string"
+                    ? { cep: item, dataHora: "Pesquisa anterior"}
+                    : item
+          );
+
+          lista = lista.filter(item => item.cep !== cep);
+
+          lista.unshift({
+            cep: cep,
+            dataHora: new Date().toLocaleDateString("pt-BR")
+          });
+
+          lista = lista.slice(0, 10);
+
+          localStorage.setItem("ceps", JSON.stringify(lista));
+        }
+
+        function mostrarHistorico(){
+          let lista = 
+          JSON.parse(localStorage.getItem("ceps")) ||[];
+
+          let area = 
+          document.getElementById("listaHistorico");
+
+          document.getElementById("cepsHistorico").textContent = lista.length;
+
+          if (lista.length === 0) {
+            area.innerHTML = "Nenhuma pesquisa realizada.";
+            return;
+          }
+
+          area.innerHTML = lista.map (item => {
+            let cep = typeof item === "string" ? item : item.cep;
+            let dataHora = typeof item === "string"
+            
+            ?"Pesquisa anterior"
+            : item.dataHora;
+
+            return `
+              <div class="item-historico" onclick="repetirCEP('${cep}')">
+                <strong>📍 ${cep}</strong>
+                <br>
+                <small>🕑 ${dataHora}</small>
+              </div>
+              `;
+          }).join("");
+        }
+
+        function repetirCEP(cep){
+
+            document.getElementById("CEP").value = cep;
+            buscarCEP();
+        }
+
+        function limparHistorico(){
+
+          document.getElementById("modalConfirmacao"). style.display = "flex";
+        }
+
+        function confirmarLimpeza(){
+          localStorage.removeItem("ceps");
+
+          mostrarHistorico();
+
+          mostrarNotificacao("🧹 Histórico limpo com sucesso!", "info");
+
+          document.getElementById("modalConfirmacao"). style.display = "none";
+        }
+
+        function fecharModal(){
+
+          document.getElementById("modalConfirmacao"). style.display = "none";
+        }
+
+        function limparCampo() {
+          document.getElementById("CEP").value = "";
+          document.getElementById("resultado").innerHTML = "";
+        }
+
+        function mostrarNotificacao(mensagem, tipo = "sucesso") {
+          let aviso = document.getElementById("notificacao");
+
+          aviso.className = "notificacao " + tipo;
+          aviso.style.background =
+           tipo === "erro" ? "#dc2626" :
+           tipo === "aviso" ? "#f59e0b" :
+           tipo === "info" ? "#2563eb" : "#16a34a";
+          aviso.textContent = mensagem;
+          aviso.style.display = "block";
+
+          setTimeout(() => {
+            aviso.style.display = "none";
+          }, 3000);
+        }
+
+        function alternarTema() {
+
+          document.body.classList.toggle("tema-escuro");
+
+          let botao = document.getElementById("botaoTema");
+
+          if (document.body.classList.contains("tema-escuro")) {
+            botao.innerHTML = "☀️ Tema claro";
+          } else {
+            botao.innerHTML = "🌙 Tema escuro";
+          }
+        }
+
+        async function mostrarMapa(dados) {
+          const endereco = [
+            dados.logradouro,
+            dados.bairro,
+            dados.localidade,
+            dados.uf,
+            "Brasil"
+          ].filter(Boolean).join(", ");
+
+          try{
+            const resposta = await 
+            fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=br&q="
+              + encodeURIComponent(endereco)
+            );
+
+            const locais = await
+            resposta.json();
+
+            if (!Array.isArray(locais) || locais.length
+            === 0 || !locais[0]?.lat || !locais[0]?.lon)
+            {
+
+              document.getElementById("mapa").innerHTML =
+              "Não foi possivel localizar este endereço no mapa.";
+              return;
+            }
+
+            const latitude = Number(locais[0].lat);
+            const longitude = Number(locais[0].lon);
+
+            if (mapaCEP) {
+              mapaCEP.remove()
+            }
+
+            mapaCEP = L.map("mapa").setView([latitude, longitude], 15);
+
+            L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+                atribution:"&copy;OpenStreetMap"
+            }).addTo(mapaCEP);
+
+            L.marker([latitude, longitude])
+               .addTo(mapaCEP)
+               .bindPopup(endereco)
+               .openPopup();
+
+               setTimeout(() => {
+                mapaCEP.invalidateSize();
+               }, 1000);
+
+          }catch (erro) {
+            console.error("Erro ao carregar o mapa:", erro);
+          }
+        }
+    </script>
+
+    <div id="notificacao" class="notificacao"></div>
+    
+</body>
+</html>
